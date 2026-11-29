@@ -1,3 +1,7 @@
+# standby (development version)
+
+* The README has a new quick example on store sales, with real output.
+
 # standby 0.2.2
 
 Version 0.2.1 was not released; its changes are included in 0.2.2.
