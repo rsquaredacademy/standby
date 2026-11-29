@@ -29,7 +29,8 @@ pak::pak("rsquaredacademy/standby")
 ## Quick example
 
 The examples use a simulated chain of five stores. `revenue` is the
-money taken from sales, and `orders` is the number of purchases.
+money taken from sales, in pounds, and `orders` is the number of
+purchases.
 
 ``` r
 set.seed(2026)
@@ -117,9 +118,9 @@ microTip(id = "kpi", tip = "Total revenue across all stores", position = "bottom
 Hovering the revenue figure shows a short note below it: the total
 across all five stores.
 
-### Ask before clearing the table
+### Warn about a destructive action
 
-How do I check that a user meant to clear the sales table?
+How do I tell a user that clearing the table cannot be undone?
 
 ``` r
 # UI
@@ -128,11 +129,12 @@ actionButton("clear", "Clear sales")
 
 # Server
 observeEvent(input$clear, {
-  bootBox("Clear sales?", "This removes the current sales table.")
+  bootBox("Clear sales?", "This removes the current sales table. It cannot be undone.")
 })
 ```
 
-A pop-up dialog asks for confirmation before the table is removed.
+A pop-up dialog shows the message, and the user closes it with the close
+button.
 
 ## Learn more
 
