@@ -5,140 +5,165 @@
 
 <!-- badges: start -->
 
-[![CRAN_Status_Badge](https://www.r-pkg.org/badges/version/standby)](https://cran.r-project.org/package=standby)
-[![cran
-checks](https://badges.cranchecks.info/summary/standby.svg)](https://cran.r-project.org/web/checks/check_results_standby.html)
+[![CRAN
+status](https://www.r-pkg.org/badges/version/standby)](https://CRAN.R-project.org/package=standby)
 [![R-CMD-check](https://github.com/rsquaredacademy/standby/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/rsquaredacademy/standby/actions/workflows/R-CMD-check.yaml)
 [![Codecov test
-coverage](https://codecov.io/gh/rsquaredacademy/standby/branch/master/graph/badge.svg)](https://app.codecov.io/gh/rsquaredacademy/standby?branch=master)
-[![Lifecycle:
-stable](https://img.shields.io/badge/lifecycle-stable-brightgreen.svg)](https://lifecycle.r-lib.org/articles/stages.html)
+coverage](https://codecov.io/gh/rsquaredacademy/standby/branch/develop/graph/badge.svg)](https://app.codecov.io/gh/rsquaredacademy/standby?branch=develop)
 <!-- badges: end -->
 
-Easily create alerts, notifications, tooltips and loading screens in
-Shiny
+standby helps analysts who build Shiny apps add loading screens,
+notifications, alerts and tooltips without writing JavaScript.
 
 ## Installation
 
 ``` r
-# Install release version from CRAN
+# Release version from CRAN
 install.packages("standby")
 
-# Install development version from GitHub
-# install.packages("devtools")
-devtools::install_github("rsquaredacademy/standby")
+# Development version from GitHub
+# install.packages("pak")
+pak::pak("rsquaredacademy/standby")
 ```
 
-## Usage
+## Quick example
 
-### Loading Screens
-
-To use spinners/loaders from **standby** in your Shiny application,
-include the following in the **UI** part of the app:
-
-- Include the dependencies using the appropriate `use*` functions
-  (`useSpinkit()` in the below example).
-- Wrap the target output using corresponding rendering function
-  (`spinkit()` in the below example).
-
-##### Example
+The examples use a simulated chain of five stores. `revenue` is the
+money taken from sales, and `orders` is the number of purchases.
 
 ``` r
-library(shiny)
-library(standby)
-
-ui <- fluidPage(
-
-  standby::useSpinkit(), # include dependencies
-  fluidRow(
-    standby::spinkit(plotOutput("plot1")), # wrap output inside loader
-    actionButton("render", "Render")
-  )
-
+set.seed(2026)
+sales <- data.frame(
+  store = c("Northgate", "Riverside", "Harbourside", "Elm Park", "Old Mill"),
+  revenue = round(runif(5, 40, 120)) * 1000,
+  orders = as.integer(round(runif(5, 300, 900)))
 )
-
-server <- function(input, output, session) {
-
-    output$plot1 <- renderPlot({
-      input$render
-      Sys.sleep(3)
-      hist(mtcars$mpg)
-    })
-
-}
-
-shinyApp(ui, server)
+sales
+#>         store revenue orders
+#> 1   Northgate   96000    315
+#> 2   Riverside   85000    580
+#> 3 Harbourside   51000    817
+#> 4    Elm Park   63000    452
+#> 5    Old Mill   84000    648
 ```
 
-#### Details
+The five stores report 379,000 in revenue together; Northgate leads with
+96,000.
 
-The below table displays the dependency and rendering functions along
-with references:
+The snippets assume `library(shiny)` and `library(standby)`. Each
+feature uses the same pattern. Add its `use*()` function to the UI, then
+call its function in the server or wrap an output.
 
-| Index | Dependency       | Render        | Reference                                                                |
-|-------|------------------|---------------|--------------------------------------------------------------------------|
-| 1     | `useThreeDots()` | `threeDots()` | [Three Dots](https://github.com/nzbin/three-dots)                        |
-| 2     | `useSpinkit()`   | `spinkit()`   | [SpinKit](https://github.com/tobiasahlin/SpinKit)                        |
-| 3     | `useVizLoad()`   | `vizLoad()`   | [Loading Visualization](https://github.com/RIDICS/Loading-Visualization) |
-| 4     | `useSpinners()`  | `spinners()`  | [Spinners](https://github.com/lukehaas/css-loaders)                      |
-| 5     | `useLoaders()`   | `loaders()`   | [Loaders](https://github.com/raphaelfabeni/css-loader)                   |
+### Show a loading spinner
 
-### Alerts and Notifications
-
-To use alerts or notifications from **standby** in your Shiny application,
-follow the below steps:
-
-- Include the dependencies in the **UI** part of the app using the
-  appropriate `use*` functions (`useBootBox()` in the below example).
-- Include the corresponding rendering function in the **Server** part of
-  the app (`bootBox()` in the below example).
-
-##### Example
+How do I tell users the sales table is still loading?
 
 ``` r
-library(shiny)
-library(standby)
-ui <- fluidPage(
-  useBootBox(), # include dependencies
-  actionButton(inputId = "notify",
-               label   = "Show Notification")
-)
-server <- function(input, output, session) {
-  observeEvent(input$notify, {
-    bootBox(class = "rubberBand") # display the alert
-  })
-}
-shinyApp(ui, server)
+# UI
+useSpinkit()
+spinkit(tableOutput("sales"), type = "plane", color = "#2563eb")
+
+# Server
+output$sales <- renderTable({
+  Sys.sleep(3)  # a slow sales query
+  sales
+})
 ```
 
-#### Details
+While the query runs, the table area shows a spinning blue plane, then
+the rows appear.
 
-The below table displays the dependency and rendering functions along
-with references:
+standby offers four other loader families, or styles of animation: Three
+Dots, VizLoad, Spinners and Loaders.
 
-| Index | Dependency      | Render              | Reference                                                                   |
-|-------|-----------------|---------------------|-----------------------------------------------------------------------------|
-| 1     | `useAlertify()` | `alertify_alert()`  | [Alertify](https://github.com/MohammadYounes/AlertifyJS)                    |
-| 2     | `useAlertify()` | `alertify_notify()` | [Alertify](https://github.com/MohammadYounes/AlertifyJS)                    |
-| 3     | `useBootBox()`  | `bootBox()`         | [BootBox](https://github.com/bootboxjs/bootbox)                             |
-| 4     | `useMicroTip()` | `microTip()`        | [MicroTip](https://github.com/ghosh/microtip)                               |
-| 5     | `useNS()`       | `notice()`          | [Notification Styles](https://tympanus.net/Development/NotificationStyles/) |
-| 6     | `useNotify()`   | `notify()`          | [PNotify](https://github.com/sciactive/pnotify)                             |
-| 7     | `useTingle()`   | `tingle()`          | [Tingle](https://github.com/robinparisi/tingle)                             |
-| 8     | `useToast()`    | `toast()`           | [iziToast](https://github.com/marcelodolza/iziToast)                        |
+### Confirm a refresh or report a failure
 
-## Getting Help
+How do I confirm a refresh, or report a failed store feed?
 
-If you encounter a bug, please file a minimal reproducible example using
-[reprex](https://reprex.tidyverse.org/index.html) on github. For
-questions and clarifications, use
-[StackOverflow](https://stackoverflow.com/).
+``` r
+# UI
+useNotify()
+actionButton("refresh", "Refresh data")
+actionButton("down", "Feed down")
 
-## Code of Conduct
+# Server
+observeEvent(input$refresh, {
+  notify("Data refreshed", "Sales are up to date.", type = "success")
+})
+observeEvent(input$down, {
+  notify("Refresh failed", "Could not reach the store feed.", type = "error")
+})
+```
 
-Please note that the standby project is released with a [Contributor
-Code of
-Conduct](https://contributor-covenant.org/version/2/1/CODE_OF_CONDUCT.html).
-By contributing to this project, you agree to abide by its terms.
+A green toast (a short message at the top right) confirms the refresh; a
+red toast reports the failed feed.
 
-<div data-rsa-signup data-site="standby.rsquaredacademy.com" data-privacy-url="https://www.rsquaredacademy.com/privacy-policy.html"></div>
+### Explain a key figure with a tooltip
+
+How do I explain what a number on the dashboard means?
+
+``` r
+# UI
+useMicroTip()
+div(id = "kpi", textOutput("total", inline = TRUE))
+
+# Server
+output$total <- renderText(
+  paste("Revenue:", format(sum(sales$revenue), big.mark = ","))
+)
+microTip(id = "kpi", tip = "Total revenue across all stores", position = "bottom")
+```
+
+Hovering the revenue figure shows a short note below it: the total
+across all five stores.
+
+### Ask before clearing the table
+
+How do I check that a user meant to clear the sales table?
+
+``` r
+# UI
+useBootBox()
+actionButton("clear", "Clear sales")
+
+# Server
+observeEvent(input$clear, {
+  bootBox("Clear sales?", "This removes the current sales table.")
+})
+```
+
+A pop-up dialog asks for confirmation before the table is removed.
+
+## Learn more
+
+- [Documentation site](https://standby.rsquaredacademy.com)
+- Vignettes:
+  - [Loading
+    Screens](https://standby.rsquaredacademy.com/articles/standby.html)
+  - [Alerts and
+    Notifications](https://standby.rsquaredacademy.com/articles/buzz.html)
+- [NEWS](https://standby.rsquaredacademy.com/news/index.html)
+
+## Getting help and contributing
+
+**Help:** open an
+[issue](https://github.com/rsquaredacademy/standby/issues) with a
+minimal reproducible example, built with
+[reprex](https://reprex.tidyverse.org/).
+
+**Contributing:** read the [contributing
+guide](https://github.com/rsquaredacademy/standby/blob/develop/.github/CONTRIBUTING.md).
+
+**Code of Conduct:** Please note that the standby project is released
+with a [Contributor Code of
+Conduct](https://standby.rsquaredacademy.com/CODE_OF_CONDUCT.html). By
+contributing to this project, you agree to abide by its terms.
+
+**Citation:** run `citation("standby")`. The [authors
+page](https://standby.rsquaredacademy.com/authors.html) lists the
+package authors.
+
+<div data-rsa-signup="" data-site="standby.rsquaredacademy.com"
+data-privacy-url="https://www.rsquaredacademy.com/privacy-policy.html">
+
+</div>
